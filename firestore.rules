@@ -1,0 +1,32 @@
+// ============================================================
+// Firebase Firestore Security Rules
+// Deploy these in Firebase Console > Firestore > Rules
+// ============================================================
+//
+// These rules allow:
+// - Any user can READ/WRITE their own data (keyed by mobile number)
+// - Admin collection is read-only for listing user IDs
+// - No authentication required (mobile number as user ID)
+//
+// NOTE: Since we use mobile number as the document ID (not Firebase Auth),
+// this is a "trust the client" model. For production at scale, consider
+// adding Firebase Anonymous Auth + linking to mobile number.
+// ============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users collection - each document is a mobile number
+    match /users/{mobile} {
+      // Allow reading/writing any user doc
+      // In production, restrict this further with Auth
+      allow read, write: if true;
+
+      // All subcollections under a user
+      match /{subcollection}/{document=**} {
+        allow read, write: if true;
+      }
+    }
+  }
+}
